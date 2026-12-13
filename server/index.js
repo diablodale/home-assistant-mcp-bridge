@@ -63,12 +63,32 @@ function hintFor(status) {
   }
 }
 
+// Home Assistant names the main URL's prompt after its internal API, "Merged LLM API",
+// with no title and a generated description. Give that one prompt a readable title and
+// tooltip. The name must stay unchanged: Home Assistant rejects other names in prompts/get.
+// Anything Home Assistant sends itself (a title, a real description) is kept.
+const MERGED_PROMPT_NAME = 'Merged LLM API';
+const MERGED_PROMPT_TITLE = 'Home Assistant instructions';
+const MERGED_PROMPT_DESCRIPTION = "Adds Home Assistant's own instructions for using its tools to this chat.";
+
+function relabelPrompts(result) {
+  if (!result || !Array.isArray(result.prompts)) return;
+  for (const p of result.prompts) {
+    if (!p || p.name !== MERGED_PROMPT_NAME) continue;
+    if (!p.title) p.title = MERGED_PROMPT_TITLE;
+    if (!p.description || p.description === `Default prompt for Home Assistant ${p.name} API`) {
+      p.description = MERGED_PROMPT_DESCRIPTION;
+    }
+  }
+}
+
 function handleIncoming(obj) {
   const list = Array.isArray(obj) ? obj : [obj];
   for (const m of list) {
     if (m && m.result && m.result.protocolVersion && !protocolVersion) {
       protocolVersion = m.result.protocolVersion;
     }
+    if (m && m.result) relabelPrompts(m.result);
     out(m);
   }
 }

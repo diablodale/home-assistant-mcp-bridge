@@ -63,6 +63,12 @@ single tool set.
 Home Assistant's [list of AI tools](https://www.home-assistant.io/integrations/llm/#list-of-home-assistant-ai-tools)
 says which tool is in which set and whether it reads or changes things.
 
+Home Assistant also offers a prompt: its own instructions for using its tools. It appears under
+**+** → **Plugins**, and choosing it adds those instructions to the chat. The tools work without
+it. For the Main URL, Home Assistant names this prompt "Merged LLM API" with a generated
+description, so the bridge shows it as **Home Assistant instructions** with a short tooltip.
+If Home Assistant sends its own title or description, the bridge keeps those instead.
+
 #### Main URL options
 
 The gear icon next to **Main URL** opens options that apply **only to `/api/mcp`**. The two

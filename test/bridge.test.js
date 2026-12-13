@@ -221,3 +221,33 @@ test('never writes the token to stderr', async () => {
   await ha.close();
   assert.ok(!b.stderr().includes(TOKEN));
 });
+
+test('gives Home Assistant\'s "Merged LLM API" prompt a readable title and tooltip', async () => {
+  const prompts = [
+    // Exactly what Home Assistant sends today: relabeled, name kept.
+    { name: 'Merged LLM API', description: 'Default prompt for Home Assistant Merged LLM API API' },
+    // Same name, but Home Assistant supplies its own title and description: kept.
+    { name: 'Merged LLM API', title: 'HA title', description: 'HA description' },
+    // Same name, no description at all: both filled in.
+    { name: 'Merged LLM API' },
+    // Any other prompt: passed through unchanged.
+    { name: 'Assist', description: 'Default prompt for Home Assistant Assist API' },
+  ];
+  const ha = await mockHA((req, msg, res) => {
+    if (msg.method === 'prompts/list') return json(res, 200, { jsonrpc: '2.0', id: msg.id, result: { prompts } });
+    haLike(req, msg, res);
+  });
+  const b = startBridge({ HA_MCP_URL: ha.url, HA_TOKEN: TOKEN });
+  b.send(init);
+  await b.next();
+  b.send({ jsonrpc: '2.0', id: 2, method: 'prompts/list' });
+  const got = (await b.next()).result.prompts;
+  await b.end();
+  await ha.close();
+
+  const description = "Adds Home Assistant's own instructions for using its tools to this chat.";
+  assert.deepEqual(got[0], { name: 'Merged LLM API', title: 'Home Assistant instructions', description });
+  assert.deepEqual(got[1], prompts[1]);
+  assert.deepEqual(got[2], { name: 'Merged LLM API', title: 'Home Assistant instructions', description });
+  assert.deepEqual(got[3], prompts[3]);
+});
