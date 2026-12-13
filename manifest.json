@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "home-assistant-mcp-bridge",
   "display_name": "Home Assistant (local)",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Connects Claude Desktop to Home Assistant's built-in MCP Server integration over your local network, using a long-lived access token.",
   "long_description": "A small, dependency-free bridge that forwards Claude Desktop's local MCP traffic to the [Home Assistant MCP Server](https://www.home-assistant.io/integrations/mcp_server/) integration's `/api/mcp` endpoint. Nothing is exposed to the internet: the connection runs from your PC to Home Assistant on your LAN, authenticated with a long-lived access token.",
   "author": {
@@ -11,11 +11,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/diablodale/home-assistant-mcp-bundle.git"
+    "url": "https://github.com/diablodale/home-assistant-mcp-bridge.git"
   },
-  "homepage": "https://github.com/diablodale/home-assistant-mcp-bundle",
-  "documentation": "https://github.com/diablodale/home-assistant-mcp-bundle#readme",
-  "support": "https://github.com/diablodale/home-assistant-mcp-bundle/issues",
+  "homepage": "https://github.com/diablodale/home-assistant-mcp-bridge",
+  "documentation": "https://github.com/diablodale/home-assistant-mcp-bridge#readme",
+  "support": "https://github.com/diablodale/home-assistant-mcp-bridge/issues",
   "icon": "icon.png",
   "icons": [
     {
