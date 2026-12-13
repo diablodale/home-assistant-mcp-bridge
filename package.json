@@ -14,6 +14,7 @@
   },
   "scripts": {
     "test": "node --test",
+    "icon": "node scripts/make-icon.js",
     "validate": "npx --yes @anthropic-ai/mcpb@2.1.2 validate manifest.json",
     "pack": "npx --yes @anthropic-ai/mcpb@2.1.2 pack . dist/home-assistant-mcp-bridge.mcpb"
   }

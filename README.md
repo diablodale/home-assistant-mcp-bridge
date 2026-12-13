@@ -125,6 +125,9 @@ npm run validate
 npm run pack      # writes dist/home-assistant-mcp-bridge.mcpb
 ```
 
+The icon is drawn by [`scripts/make-icon.js`](scripts/make-icon.js), which has no dependencies.
+After changing the design, run `npm run icon` to rewrite `icon.png` and `assets/icon-*.png`.
+
 ### Releasing
 
 1. Bump `version` in `manifest.json` and `package.json`.
