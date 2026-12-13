@@ -1,0 +1,8 @@
+# Keep the bundle to manifest.json, server/, README.md and LICENSE.
+.github/
+.gitattributes
+.mcpbignore
+dist/
+*.mcpb
+test/
+package.json

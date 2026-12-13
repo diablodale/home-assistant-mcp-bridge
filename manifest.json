@@ -1,0 +1,77 @@
+{
+  "manifest_version": "0.3",
+  "name": "home-assistant-mcp-bridge",
+  "display_name": "Home Assistant (local)",
+  "version": "1.0.1",
+  "description": "Connects Claude Desktop to Home Assistant's built-in MCP Server integration over your local network, using a long-lived access token.",
+  "long_description": "A small, dependency-free bridge that forwards Claude Desktop's local MCP traffic to the [Home Assistant MCP Server](https://www.home-assistant.io/integrations/mcp_server/) integration's `/api/mcp` endpoint. Nothing is exposed to the internet: the connection runs from your PC to Home Assistant on your LAN, authenticated with a long-lived access token.",
+  "author": {
+    "name": "Dale Phurrough",
+    "url": "https://github.com/diablodale"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diablodale/home-assistant-mcp-bundle.git"
+  },
+  "homepage": "https://github.com/diablodale/home-assistant-mcp-bundle",
+  "documentation": "https://github.com/diablodale/home-assistant-mcp-bundle#readme",
+  "support": "https://github.com/diablodale/home-assistant-mcp-bundle/issues",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.js"
+      ],
+      "env": {
+        "HA_MCP_URL": "${user_config.ha_url}",
+        "HA_TOKEN": "${user_config.ha_token}",
+        "HA_ALLOW_INSECURE_TLS": "${user_config.allow_insecure_tls}"
+      }
+    }
+  },
+  "tools_generated": true,
+  "prompts_generated": true,
+  "user_config": {
+    "ha_url": {
+      "type": "string",
+      "title": "Home Assistant MCP URL",
+      "description": "Your Home Assistant MCP Server URL, e.g. http://homeassistant.local:8123/api/mcp (Main URL). For a single tool set, use /api/mcp/assist (Device control, works for non-admin users) or /api/mcp/homeassistant (Home Assistant, admin only).",
+      "default": "http://homeassistant.local:8123/api/mcp",
+      "required": true
+    },
+    "ha_token": {
+      "type": "string",
+      "title": "Long-lived access token",
+      "description": "Create one in Home Assistant under your profile > Security. Stored securely by Claude Desktop.",
+      "sensitive": true,
+      "required": true
+    },
+    "allow_insecure_tls": {
+      "type": "boolean",
+      "title": "Allow self-signed HTTPS certificate",
+      "description": "Only turn on if your URL is https:// with a self-signed certificate.",
+      "default": false,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    },
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ]
+  },
+  "keywords": [
+    "home assistant",
+    "smart home",
+    "home automation",
+    "mcp",
+    "local"
+  ],
+  "license": "Apache-2.0"
+}
