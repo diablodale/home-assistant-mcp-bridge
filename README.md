@@ -10,8 +10,9 @@ over your local network.
   connectors connect from Anthropic's cloud, so they do need that.
 - **No dependencies.** A single Node.js file with no npm packages. It runs on the Node.js runtime
   that ships with Claude Desktop.
-- **Token stored securely.** Your long-lived access token is kept in the operating system's
-  credential store by Claude Desktop, not in a plain-text config file.
+- **Token stored encrypted.** Claude Desktop keeps your long-lived access token encrypted, not
+  in a plain-text config file. See the [security notes](#security-notes) for where it is still
+  shown.
 
 ## How it works
 
@@ -85,9 +86,16 @@ a device or can't do something.
 ## Troubleshooting
 
 When a request fails, the bridge returns the error to Claude, so the message below appears in
-the chat as the tool's result. Claude Desktop also logs each message exchanged with the
-extension in `mcp-server-Home Assistant (local).log`, in its logs folder (macOS:
-`~/Library/Logs/Claude/`, Windows: `%LOCALAPPDATA%\Claude\logs\` or `%APPDATA%\Claude\logs\`).
+the chat as the tool's result. To see which tool Claude used, expand the tool block above its
+reply.
+
+Claude Desktop's logs are in its logs folder (macOS: `~/Library/Logs/Claude/`, Windows:
+`%LOCALAPPDATA%\Claude\logs\` or `%APPDATA%\Claude\logs\`):
+
+- `mcp-server-Home Assistant (local).log` shows the extension starting and stopping, and the
+  tool list being loaded. It may not list individual tool calls.
+- `main.log` contains the bridge's own messages, on lines with `[ha-mcp-bridge]`, such as the
+  URL it forwards to and any HTTP errors from Home Assistant.
 
 | Message | Likely cause |
 | --- | --- |
@@ -101,6 +109,13 @@ extension in `mcp-server-Home Assistant (local).log`, in its logs folder (macOS:
 ## Security notes
 
 - The bridge only connects to the URL you configure. It never logs your token.
+- Claude Desktop shows the token in plain text under **Advanced options** → **Environment
+  variables** (as `HA_TOKEN`), on both the extension's page and its **Local MCP servers**
+  entry. Keep that section closed while sharing your screen or taking screenshots. An extension
+  can't hide it, because Claude Desktop passes settings to the bridge through those variables.
+- Create the token for a dedicated Home Assistant user with only the access Claude needs, so a
+  leaked token can do little. If it is ever seen, delete it in Home Assistant (profile →
+  **Security**) and create a new one.
 - Claude can use any tool the chosen URL offers, with the rights of the token's Home Assistant
   user. To limit that:
   - use the Main URL with **Read-only** on, so Claude can look but not change anything; or
