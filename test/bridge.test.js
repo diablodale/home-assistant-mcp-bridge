@@ -4,7 +4,7 @@
 // End-to-end tests: spawn the bridge as a subprocess, point it at a mock
 // Home Assistant /api/mcp endpoint, and talk JSON-RPC over its stdio.
 
-const { test } = require('node:test');
+const { test, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const path = require('node:path');
@@ -13,6 +13,14 @@ const readline = require('node:readline');
 
 const BRIDGE = path.join(__dirname, '..', 'server', 'index.js');
 const TOKEN = 'test-token';
+
+// Every bridge and mock server a test starts is shut down after the test, even
+// when an assertion fails before the test's own cleanup runs. Without this, a
+// failing test would leave them open and the run would never exit.
+const cleanups = [];
+afterEach(async () => {
+  while (cleanups.length) await cleanups.pop()();
+});
 
 // Mock server. `handler(req, body, res)` decides the response per test.
 async function mockHA(handler) {
@@ -28,7 +36,13 @@ async function mockHA(handler) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const url = `http://127.0.0.1:${server.address().port}/api/mcp`;
-  return { url, requests, close: () => new Promise((r) => server.close(r)) };
+  const close = () => new Promise((r) => {
+    if (!server.listening) return r();
+    server.close(() => r());
+    server.closeAllConnections();
+  });
+  cleanups.push(close);
+  return { url, requests, close };
 }
 
 function json(res, status, obj, extraHeaders = {}) {
@@ -66,6 +80,11 @@ function startBridge(env) {
   });
   let stderr = '';
   child.stderr.on('data', (d) => { stderr += d; });
+  const exited = new Promise((r) => child.on('exit', r));
+  cleanups.push(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill();
+    return exited;
+  });
   return {
     send: (msg) => child.stdin.write(JSON.stringify(msg) + '\n'),
     next: (ms = 5000) => queue.length ? Promise.resolve(queue.shift()) : new Promise((resolve, reject) => {
@@ -73,7 +92,7 @@ function startBridge(env) {
       waiters.push((m) => { clearTimeout(t); resolve(m); });
     }),
     stderr: () => stderr,
-    end: () => new Promise((r) => { child.on('exit', r); child.stdin.end(); }),
+    end: () => { child.stdin.end(); return exited; },
   };
 }
 
@@ -148,6 +167,7 @@ for (const [status, pattern] of [[401, /token rejected/], [403, /administrator.*
     assert.equal(r.id, 1);
     assert.match(r.error.message, new RegExp(`HTTP ${status}`));
     assert.match(r.error.message, pattern);
+    assert.match(r.error.message, /^[\x20-\x7E]*$/, 'error message is printable ASCII');
     await b.end();
     await ha.close();
   });

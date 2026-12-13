@@ -52,13 +52,13 @@ function errorFor(msg, text, code = -32000) {
 
 function hintFor(status) {
   switch (status) {
-    case 400: return ' (bad request — Home Assistant rejected the message)';
-    case 401: return ' (token rejected — check the long-lived access token)';
-    case 403: return ' (forbidden — this URL needs a Home Assistant administrator; ' +
+    case 400: return ' (bad request - Home Assistant rejected the message)';
+    case 401: return ' (token rejected - check the long-lived access token)';
+    case 403: return ' (forbidden - this URL needs a Home Assistant administrator; ' +
       'non-admin users can use the /api/mcp/assist URL instead)';
-    case 404: return ' (not found — check the MCP Server integration is added in Home Assistant ' +
+    case 404: return ' (not found - check the MCP Server integration is added in Home Assistant ' +
       'and the URL ends in /api/mcp)';
-    case 405: return ' (method not allowed — check the URL ends in /api/mcp)';
+    case 405: return ' (method not allowed - check the URL ends in /api/mcp)';
     default: return '';
   }
 }
